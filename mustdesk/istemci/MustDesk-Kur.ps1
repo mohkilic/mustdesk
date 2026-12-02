@@ -10,8 +10,10 @@
                    programda kendi hesabınızla giriş yaparsınız.
 
     Sunucu bilgileri aynı klasördeki ayarlar.ini dosyasından okunur.
-    Klasörde mustdesk-*.exe varsa MustDesk kurulur (sunucu ayarları içine gömülü).
-    Yoksa klasördeki rustdesk-*.exe ya da indirilen son RustDesk sürümü kurulur.
+    Müşteriye MustDesk-x.y.z-x86_64.exe, teknisyene MustDesk-Teknik-x.y.z-x86_64.exe kurulur
+    (sunucu ayarları içine gömülü). Teknik programa kimse bağlanamaz; müşteri programı sadece
+    bağlantı kabul eder ve teknisyenlerin ortak listesine kendiliğinden düşer.
+    Klasörde MustDesk kurulum dosyası yoksa rustdesk-*.exe ya da son RustDesk sürümü kurulur.
 
 .EXAMPLE
     .\MustDesk-Kur.ps1 -Rol Musteri -Firma "ABC Ltd" -Bilgisayar Muhasebe1
@@ -30,8 +32,9 @@ $ProgressPreference = 'SilentlyContinue'
 
 # MustDesk kurulum dosyası (mustdesk-*.exe) klasördeyse ya da MustDesk zaten kuruluysa o kullanılır;
 # yoksa standart RustDesk istemcisi kurulur. Kurulum klasörü, exe ve servis adı uygulama adıdır.
+$KurucuDeseni = if ($Rol -eq 'Teknisyen') { '^mustdesk-teknik-\d' } else { '^mustdesk-\d' }
 $MustDeskKurucu = Get-ChildItem -Path $PSScriptRoot -Filter 'mustdesk-*.exe' -ErrorAction SilentlyContinue |
-    Sort-Object Name -Descending | Select-Object -First 1
+    Where-Object { $_.Name -match $KurucuDeseni } | Sort-Object Name -Descending | Select-Object -First 1
 $Uygulama = if ($MustDeskKurucu -or (Test-Path (Join-Path $env:ProgramFiles 'MustDesk\MustDesk.exe'))) { 'MustDesk' } else { 'RustDesk' }
 $KuruluExe = Join-Path $env:ProgramFiles "$Uygulama\$Uygulama.exe"
 
@@ -179,7 +182,9 @@ if (Test-Path $KuruluExe) {
     # -Wait kullanılmaz: kurulumdan sonra açık kalan RustDesk alt işlemlerini de bekler.
     $p = Start-Process -FilePath $kurucu -ArgumentList '--silent-install' -PassThru
     [void]$p.WaitForExit(180000)
-    for ($i = 0; $i -lt 90 -and -not ((Test-Path $KuruluExe) -and (Get-Service $Uygulama -ErrorAction SilentlyContinue)); $i++) {
+    # Teknik program yalnızca bağlantı başlatır, servis kurmaz.
+    $servisGerekli = $Rol -eq 'Musteri' -or $Uygulama -eq 'RustDesk'
+    for ($i = 0; $i -lt 90 -and -not ((Test-Path $KuruluExe) -and (-not $servisGerekli -or (Get-Service $Uygulama -ErrorAction SilentlyContinue))); $i++) {
         Start-Sleep -Seconds 1
     }
     if (-not (Test-Path $KuruluExe)) { throw 'Kurulum tamamlanamadı.' }
@@ -189,6 +194,10 @@ if (Test-Path $KuruluExe) {
 
 Write-Adim 'Sunucu ayarları yapılıyor'
 Write-Tamam "Uygulama: $Uygulama ($KuruluExe)"
+if ($Rol -eq 'Teknisyen' -and $Uygulama -eq 'MustDesk') {
+    # Sunucu ayarları programın içinde; teknik programda servis olmadığı için --option da çalışmaz.
+    Write-Tamam 'Sunucu ayarları programın içinde hazır'
+} else {
 $svc = Get-Service $Uygulama -ErrorAction SilentlyContinue
 if ($svc -and $svc.Status -ne 'Running') { Start-Service $Uygulama; Start-Sleep -Seconds 3 }
 Set-RustDeskAyar 'custom-rendezvous-server' $ayar.Sunucu
@@ -198,6 +207,7 @@ Set-RustDeskAyar 'key' $ayar.Anahtar
 $kontrol = (Invoke-RustDesk @('--option', 'custom-rendezvous-server')).Cikti
 if ($kontrol -and $kontrol -ne $ayar.Sunucu) { Write-Uyari "Sunucu ayarı doğrulanamadı (okunan: '$kontrol')" }
 else { Write-Tamam "Sunucu: $($ayar.Sunucu)" }
+}
 
 if ($Rol -eq 'Musteri') {
     Write-Adim 'Bağlantı ID''si ayarlanıyor'
@@ -220,6 +230,13 @@ if ($Rol -eq 'Musteri') {
     $r = Invoke-RustDesk @('--password', "`"$Sifre`"")
     if ($r.Cikti -match 'Done') { Write-Tamam 'Kalıcı şifre ayarlandı' }
     else { throw "Şifre ayarlanamadı: $($r.Cikti)" }
+
+    Write-Adim 'Teknisyen listesine ekleniyor'
+    Set-RustDeskAyar 'preset-address-book-alias' "$Firma - $Bilgisayar"
+    Set-RustDeskAyar 'preset-address-book-tag' $Firma
+    # Cihaz bilgisi servis her başladığında bir kez gönderilir; yeni ad ve etiketle gitsin diye yeniden başlatılır.
+    if (Get-Service $Uygulama -ErrorAction SilentlyContinue) { Restart-Service $Uygulama -Force }
+    Write-Tamam "Listede görünecek ad: $Firma - $Bilgisayar"
 
     Write-Host "`n================================================" -ForegroundColor Green
     Write-Host '   Kurulum tamamlandı - adres defterine ekleyin:' -ForegroundColor Green

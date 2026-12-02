@@ -21,6 +21,36 @@ pub fn apply_branding() {
             overwrite.insert(key.to_owned(), value.to_owned());
         }
     }
+    drop(overwrite);
+    config::DEFAULT_LOCAL_SETTINGS
+        .write()
+        .unwrap()
+        .insert(keys::OPTION_LANGUAGE.to_owned(), "tr".to_owned());
+    apply_role(option_env!("MUSTDESK_ROLE").unwrap_or_default());
+}
+
+/// `teknik`: technicians only connect out, so no one (another technician included) can
+/// connect to them. `musteri`: customers can only be connected to, and report the shared
+/// address book their device belongs to, so it shows up in the technicians' list.
+fn apply_role(role: &str) {
+    let conn_type = match role {
+        "teknik" => "outgoing",
+        "musteri" => "incoming",
+        _ => return,
+    };
+    config::HARD_SETTINGS
+        .write()
+        .unwrap()
+        .insert("conn-type".to_owned(), conn_type.to_owned());
+    if role == "musteri" {
+        let book = option_env!("MUSTDESK_AB")
+            .filter(|v| !v.is_empty())
+            .unwrap_or("Musteriler");
+        config::DEFAULT_SETTINGS.write().unwrap().insert(
+            keys::OPTION_PRESET_ADDRESS_BOOK_NAME.to_owned(),
+            book.to_owned(),
+        );
+    }
 }
 
 /// MustDesk runs against the open-source hbbs, which never sends the rendezvous `KeyExchange`.
@@ -33,8 +63,21 @@ pub fn rendezvous_token(_access_token: String) -> String {
 
 #[cfg(test)]
 mod tests {
+    use hbb_common::config;
+
     #[test]
     fn access_token_is_not_sent_to_rendezvous_server() {
         assert!(super::rendezvous_token("secret".to_owned()).is_empty());
+    }
+
+    #[test]
+    fn technician_build_cannot_be_connected_to() {
+        super::apply_role("teknik");
+        assert!(config::is_outgoing_only());
+        assert!(!config::is_incoming_only());
+        super::apply_role("musteri");
+        assert!(config::is_incoming_only());
+        assert!(!config::is_outgoing_only());
+        config::HARD_SETTINGS.write().unwrap().remove("conn-type");
     }
 }

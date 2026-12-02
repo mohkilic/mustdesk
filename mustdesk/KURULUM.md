@@ -40,16 +40,16 @@ Sunucu makinesinin IP'si değişmemeli. Modemde bu makineye DHCP rezervasyonu ya
 1. Tarayıcıda `http://<sunucu>:21114/_admin/` adresini açın ve `admin` kullanıcısıyla giriş yapın.
 2. Her teknisyen için ayrı bir kullanıcı oluşturun.
 3. Ortak müşteri listesi için bir adres defteri açın ve teknisyenlerle paylaşın. Gerekirse paylaşımlı grup oluşturun.
-4. Her teknisyenin bilgisayarında `istemci\Teknisyen-Kurulum.bat` dosyasını çalıştırın.
+4. Her teknisyenin bilgisayarında `istemci\Teknisyen-Kurulum.bat` dosyasını çalıştırın. Klasörde `MustDesk-Teknik-x.y.z-x86_64.exe` bulunmalı. Bu program sadece bağlantı başlatır; teknisyenler birbirine bağlanamaz.
 5. Teknisyen programda kendi hesabıyla giriş yapar. Listeye kim ne eklerse diğerleri de güncel halini görür.
 
 ## 3. Müşteri kurulumu
 
 1. `istemci` klasörünü müşteriye USB ile ya da ilk desteği verirken kopyalayın. Klasörde `ayarlar.ini` dosyası bulunmalı.
-   - Klasöre `rustdesk-x.y.z-x86_64.exe` dosyasını koyarsanız internetten indirme yapılmaz.
+   - Klasörde müşteri programı `MustDesk-x.y.z-x86_64.exe` bulunmalı. Bu program sadece bağlantı kabul eder.
 2. `Musteri-Kurulum.bat` dosyasına çift tıklayın.
 3. Program firma adını ve bilgisayar adını sorar, sonra ID önerir. Örnek: `ABC_Muhasebe1`.
-4. Ekranda **ID** ve **şifre** görünür. Bunları hemen ortak adres defterine ekleyin. Takma ad olarak "ABC Ltd – Muhasebe" gibi bir ad, etiket olarak firma adını kullanın.
+4. Ekranda **ID** ve **şifre** görünür. Bilgisayar "Firma - Bilgisayar" adıyla ve firma etiketiyle sunucuya bildirilir. Şifreyi not alın; listeye otomatik ekleme panel güncellemesiyle birlikte gelecek.
 
 Müşteri aradığında: Adres defterinde firmayı bulun ve çift tıklayın. Bağlantı onay beklemeden kurulur.
 Dosya aktarımı için kişiye sağ tıklayıp **Dosya Aktarımı** seçeneğini kullanın.

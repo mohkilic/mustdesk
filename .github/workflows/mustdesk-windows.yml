@@ -31,12 +31,21 @@ jobs:
       target_version: Windows10
 
   build-windows:
+    name: build-windows (${{ matrix.role }})
     needs: [build-RustDeskTempTopMostWindow, generate-bridge]
     runs-on: windows-2022
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { role: teknik, file: MustDesk-Teknik }
+          - { role: musteri, file: MustDesk }
     env:
       MUSTDESK_SERVER: ${{ vars.MUSTDESK_SERVER }}
       MUSTDESK_KEY: ${{ vars.MUSTDESK_KEY }}
       MUSTDESK_API: ${{ vars.MUSTDESK_API }}
+      MUSTDESK_AB: ${{ vars.MUSTDESK_AB }}
+      MUSTDESK_ROLE: ${{ matrix.role }}
     steps:
       - name: Check server variables
         shell: bash
@@ -114,6 +123,7 @@ jobs:
           fi
 
       - name: Run MustDesk tests
+        if: ${{ matrix.role == 'teknik' }}
         shell: bash
         run: |
           FEATURES=$(python3 ./build.py --portable --flutter --skip-portable-pack --hwcodec --vram --print-features)
@@ -157,7 +167,7 @@ jobs:
       - name: Upload MustDesk program folder
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: MustDesk-windows-x64-folder
+          name: ${{ matrix.file }}-windows-x64-folder
           path: ./rustdesk
           if-no-files-found: error
 
@@ -170,11 +180,11 @@ jobs:
           python3 ./generate.py -f ../../rustdesk/ -o . -e ../../rustdesk/rustdesk.exe
           popd
           mkdir -p ./MustDesk
-          mv ./target/release/rustdesk-portable-packer.exe ./MustDesk/mustdesk-${{ env.VERSION }}-x86_64.exe
+          mv ./target/release/rustdesk-portable-packer.exe ./MustDesk/${{ matrix.file }}-${{ env.VERSION }}-x86_64.exe
 
       - name: Upload MustDesk installer
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: MustDesk-windows-x64
+          name: ${{ matrix.file }}-windows-x64
           path: ./MustDesk
           if-no-files-found: error
