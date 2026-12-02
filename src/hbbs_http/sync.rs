@@ -188,6 +188,7 @@ async fn start_hbbs_sync_async() {
                     if !note.is_empty() {
                         v[keys::OPTION_PRESET_NOTE] = json!(note);
                     }
+                    crate::mustdesk::add_preset_password(&mut v, &url);
                     let v = v.to_string();
                     let mut hash = "".to_owned();
                     if crate::is_public(&url) {

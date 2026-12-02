@@ -4,7 +4,8 @@
     MustDesk sunucusunu (hbbs + hbbr + API/adres defteri) bu Windows makineye kurar.
 
 .DESCRIPTION
-    - RustDesk Server (hbbs/hbbr) ve rustdesk-api (ortak adres defteri + web panel) indirir.
+    - RustDesk Server (hbbs/hbbr) ve MustDesk paneli (ortak adres defteri + Türkçe web panel) indirir.
+    - Zaten kuruluysa günceller: anahtar, veritabanı ve yönetici şifresi korunur.
     - Uçlarını Windows Görev Zamanlayıcı ile SYSTEM olarak, açılışta otomatik ve
       çökerse yeniden başlayacak şekilde çalıştırır.
     - Güvenlik duvarı kurallarını ekler.
@@ -99,6 +100,8 @@ if (-not (Test-Yonetici)) { throw 'Bu betik yönetici olarak çalıştırılmal�
 $Adres = if ($DisAdres) { $DisAdres } else { $YerelIP }
 $RsDir = Join-Path $KurulumDizini 'rustdesk-server'
 $ApiDir = Join-Path $KurulumDizini 'api'
+# HTTPS-Kur.ps1 kurulduysa istemciler panele HTTPS ile (443) bağlanır; tekrar kurulumda korunur.
+$ApiUrl = if (Test-Path (Join-Path $KurulumDizini 'caddy\caddy.exe')) { "https://$Adres" } else { "http://${Adres}:21114" }
 
 Write-Host '================================================' -ForegroundColor Magenta
 Write-Host '          MustDesk Sunucu Kurulumu' -ForegroundColor Magenta
@@ -128,7 +131,7 @@ Write-Tamam "Kuruldu: $RsDir"
 
 Write-Adim 'API sunucusu (ortak adres defteri + web panel) indiriliyor'
 $apiYeni = -not (Test-Path (Join-Path $ApiDir 'conf'))
-Install-Zip 'lejianwen/rustdesk-api' 'windows-amd64.zip' '*.exe' $ApiDir
+Install-Zip 'mohkilic/mustdesk-panel-api' 'windows-amd64.zip' '*.exe' $ApiDir
 $apiExe = Get-ChildItem -Path $ApiDir -Filter '*.exe' | Sort-Object { $_.Name -notmatch 'api' } | Select-Object -First 1
 if (-not $apiExe) { throw "API sunucusu exe dosyası bulunamadı: $ApiDir" }
 Write-Tamam "Kuruldu: $($apiExe.FullName)"
@@ -156,9 +159,9 @@ Write-Adim 'API sunucusu yapılandırılıyor'
 $apiOrtam = [ordered]@{
     RUSTDESK_API_RUSTDESK_ID_SERVER    = "${Adres}:21116"
     RUSTDESK_API_RUSTDESK_RELAY_SERVER = "${Adres}:21117"
-    RUSTDESK_API_RUSTDESK_API_SERVER   = "http://${Adres}:21114"
+    RUSTDESK_API_RUSTDESK_API_SERVER   = $ApiUrl
     RUSTDESK_API_RUSTDESK_KEY          = $Anahtar
-    RUSTDESK_API_LANG                  = 'en'
+    RUSTDESK_API_LANG                  = 'tr'
     RUSTDESK_API_ADMIN_TITLE           = 'MustDesk'
 }
 $cmdSatirlari = @('@echo off', "cd /d `"$ApiDir`"")
@@ -200,7 +203,7 @@ $ini = @(
     '; MustDesk istemci ayarları - MustDesk-Sunucu-Kur.ps1 tarafından üretildi'
     "Sunucu=$Adres"
     "Anahtar=$Anahtar"
-    "Api=http://${Adres}:21114"
+    "Api=$ApiUrl"
 )
 Set-Content -Path (Join-Path $istemciDir 'ayarlar.ini') -Value $ini -Encoding UTF8
 Write-Tamam (Join-Path $istemciDir 'ayarlar.ini')
@@ -210,7 +213,7 @@ $bilgi = @(
     ''
     "ID sunucusu    : ${Adres}:21116"
     "Relay sunucusu : ${Adres}:21117"
-    "API / Web panel: http://${Adres}:21114/_admin/"
+    "API / Web panel: $ApiUrl/_admin/"
     "Anahtar        : $Anahtar"
     ''
     'Web panel kullanıcısı: admin'

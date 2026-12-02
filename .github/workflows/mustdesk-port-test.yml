@@ -16,11 +16,13 @@ jobs:
           getent ahostsv4 "$HOST" || echo "DNS resolution failed"
       - name: TCP ports
         run: |
-          for p in 21114 21115 21116 21117; do
+          for p in 443 21114 21115 21116 21117; do
             if timeout 6 bash -c "</dev/tcp/$HOST/$p" 2>/dev/null; then echo "TCP $p: OPEN"; else echo "TCP $p: CLOSED/FILTERED"; fi
           done
       - name: Web panel
-        run: curl -sS -o /dev/null -w "HTTP %{http_code}\n" --max-time 8 "http://$HOST:21114/_admin/" || true
+        run: |
+          curl -sS -o /dev/null -w "HTTP %{http_code}\n" --max-time 8 "http://$HOST:21114/_admin/" || true
+          curl -sS -o /dev/null -w "HTTPS %{http_code}\n" --max-time 8 "https://$HOST/_admin/" || true
       - name: Route
         run: |
           sudo apt-get install -y -qq traceroute >/dev/null 2>&1 || true

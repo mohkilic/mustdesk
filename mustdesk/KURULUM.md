@@ -35,6 +35,16 @@ Modem veya router'da şu portları **192.168.10.216** adresine yönlendirin:
 
 Sunucu makinesinin IP'si değişmemeli. Modemde bu makineye DHCP rezervasyonu yapın. Makine uyku moduna geçmemeli.
 
+### HTTPS (parolasız bağlantı için şart)
+1. Modemde **TCP 443** portunu da sunucu makinesine yönlendirin.
+2. `sunucu\HTTPS-Kur.bat` dosyasını çalıştırın ve alan adını onaylayın (ör. `mustdesk.duckdns.org`).
+3. Panel artık `https://<alan adı>/_admin/` adresinden açılır. Sertifika ücretsizdir ve kendiliğinden yenilenir.
+
+Müşteri programı şifresini teknisyen listesine yalnızca HTTPS ile gönderir. HTTPS yoksa müşteri listeye yine düşer, ama bağlanırken şifre sorulur.
+
+### Güncelleme
+`Sunucu-Kur.bat` dosyasını tekrar çalıştırmak paneli son sürüme günceller. Sunucu anahtarı, müşteri listesi ve yönetici şifresi korunur.
+
 ## 2. Teknisyen hesapları
 
 1. Tarayıcıda `http://<sunucu>:21114/_admin/` adresini açın ve `admin` kullanıcısıyla giriş yapın.
@@ -49,9 +59,11 @@ Sunucu makinesinin IP'si değişmemeli. Modemde bu makineye DHCP rezervasyonu ya
    - Klasörde müşteri programı `MustDesk-x.y.z-x86_64.exe` bulunmalı. Bu program sadece bağlantı kabul eder.
 2. `Musteri-Kurulum.bat` dosyasına çift tıklayın.
 3. Program firma adını ve bilgisayar adını sorar, sonra ID önerir. Örnek: `ABC_Muhasebe1`.
-4. Ekranda **ID** ve **şifre** görünür. Bilgisayar "Firma - Bilgisayar" adıyla ve firma etiketiyle sunucuya bildirilir. Şifreyi not alın; listeye otomatik ekleme panel güncellemesiyle birlikte gelecek.
+4. Ekranda **ID** ve **şifre** görünür. Bilgisayar birkaç saniye içinde **"Musteriler"** adres defterine "Firma - Bilgisayar" adıyla ve firma etiketiyle kendiliğinden eklenir.
+   - Panelde "Musteriler" adında bir adres defteri olmalı ve teknisyenlerle paylaşılmalı.
+   - Müşteri programında ayarlar gizlidir; müşteri sadece ID'sini görür.
 
-Müşteri aradığında: Adres defterinde firmayı bulun ve çift tıklayın. Bağlantı onay beklemeden kurulur.
+Müşteri aradığında: Adres defterinde firmayı bulun ve çift tıklayın. Bağlantı şifre sorulmadan kurulur.
 Dosya aktarımı için kişiye sağ tıklayıp **Dosya Aktarımı** seçeneğini kullanın.
 
 ### ID kuralları
@@ -59,11 +71,9 @@ Dosya aktarımı için kişiye sağ tıklayıp **Dosya Aktarımı** seçeneğini
 - Türkçe karakterler otomatik çevrilir (ş→s, ğ→g …). Boşluklar `_` olur.
 - Aynı ID iki bilgisayarda kullanılamaz. Bu durumda betik uyarır ve başka bir ID ister.
 
-## Bilinen sınırlar (Aşama 1)
-- Program penceresinde ve görev çubuğunda henüz **"RustDesk"** adı görünür. MustDesk adı ve M logosu Aşama 2'de, istemci kaynak koddan yeniden derlenince gelecek (`logo\mustdesk-logo.svg` hazır).
-- Web panel yalnızca İngilizce ve Çince destekliyor.
-- Bağlantılar şifreli, ancak web panel HTTP üzerinden çalışıyor. İnternete açmadan önce HTTPS için ters vekil (ör. Caddy) kurulması önerilir.
+## Bilinen sınırlar
+- Sunucu adresini bilen biri, sahte bir cihazı "Musteriler" defterine ekletebilir. Listede tanımadığınız bir kayıt görürseniz panelden silin.
 
 ## Lisans
-RustDesk ve rustdesk-api AGPL-3.0 lisanslı. Değiştirilmemiş programı kullanmak serbest. Kaynak kodu değiştirip
-dağıtırsanız (Aşama 2), değişikliklerin kaynak kodunu programı alanlara sunmanız gerekir.
+MustDesk, AGPL-3.0 lisanslı açık kaynak RustDesk ve rustdesk-api üzerine kuruludur. Lisans gereği programın
+"Hakkında" sayfasında küçük bir lisans satırı durur ve değiştirilmiş kaynak kodu GitHub'da açık tutulur.

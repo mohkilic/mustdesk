@@ -90,11 +90,11 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "MustDesk" "\0"
-            VALUE "FileDescription", "MustDesk Remote Desktop (RustDesk based)" "\0"
+            VALUE "FileDescription", "MustDesk Uzak Destek" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "rustdesk" "\0"
-            VALUE "LegalCopyright", "Copyright © 2026 Purslane Tech Pte. Ltd. All rights reserved." "\0"
-            VALUE "OriginalFilename", "rustdesk.exe" "\0"
+            VALUE "InternalName", "MustDesk" "\0"
+            VALUE "LegalCopyright", "Copyright © 2026 Mustafa Kilic" "\0"
+            VALUE "OriginalFilename", "MustDesk.exe" "\0"
             VALUE "ProductName", "MustDesk" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
