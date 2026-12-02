@@ -137,7 +137,7 @@ if (-not $apiExe) { throw "API sunucusu exe dosyası bulunamadı: $ApiDir" }
 Write-Tamam "Kuruldu: $($apiExe.FullName)"
 
 Write-Adim 'Güvenlik duvarı kuralları ekleniyor'
-Get-NetFirewallRule -DisplayName 'MustDesk *' -ErrorAction SilentlyContinue | Remove-NetFirewallRule
+Get-NetFirewallRule -DisplayName 'MustDesk TCP', 'MustDesk UDP' -ErrorAction SilentlyContinue | Remove-NetFirewallRule
 New-NetFirewallRule -DisplayName 'MustDesk TCP' -Direction Inbound -Protocol TCP -LocalPort 21114-21119 -Action Allow | Out-Null
 New-NetFirewallRule -DisplayName 'MustDesk UDP' -Direction Inbound -Protocol UDP -LocalPort 21116 -Action Allow | Out-Null
 Write-Tamam 'TCP 21114-21119, UDP 21116 açıldı'
@@ -172,6 +172,10 @@ Set-Content -Path $apiCmd -Value $cmdSatirlari -Encoding ASCII
 
 Register-MustDeskGorev 'api' $cmdExe "/c `"`"$apiCmd`" >> `"$ApiDir\api.log`" 2>&1`"" $ApiDir
 Start-ScheduledTask -TaskPath '\MustDesk\' -TaskName 'api'
+# HTTPS-Kur ile kurulan görev yukarıda durduruldu; yalnızca açılışta tetiklendiği için burada başlatılır.
+if (Get-ScheduledTask -TaskPath '\MustDesk\' -TaskName 'caddy' -ErrorAction SilentlyContinue) {
+    Start-ScheduledTask -TaskPath '\MustDesk\' -TaskName 'caddy'
+}
 
 $apiHazir = $false
 for ($i = 0; $i -lt 30 -and -not $apiHazir; $i++) {

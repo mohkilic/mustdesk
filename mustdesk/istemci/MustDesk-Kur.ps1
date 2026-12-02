@@ -178,6 +178,8 @@ Write-Adim 'Program kuruluyor'
 if (Test-Path $KuruluExe) {
     Write-Tamam 'Zaten kurulu, ayarlar güncellenecek'
 } else {
+    $bosMb = [math]::Floor((Get-PSDrive ($env:SystemDrive.TrimEnd(':'))).Free / 1MB)
+    if ($bosMb -lt 500) { throw "$env:SystemDrive diskinde yeterli boş alan yok ($bosMb MB). En az 500 MB boşaltıp tekrar deneyin." }
     $kurucu = Get-Kurucu
     # -Wait kullanılmaz: kurulumdan sonra açık kalan RustDesk alt işlemlerini de bekler.
     $p = Start-Process -FilePath $kurucu -ArgumentList '--silent-install' -PassThru
