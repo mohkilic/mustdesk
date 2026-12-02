@@ -35,9 +35,8 @@ $ProgressPreference = 'SilentlyContinue'
 $KurucuDeseni = if ($Rol -eq 'Teknisyen') { '^mustdesk-teknik-\d' } else { '^mustdesk-\d' }
 $MustDeskKurucu = Get-ChildItem -Path $PSScriptRoot -Filter 'mustdesk-*.exe' -ErrorAction SilentlyContinue |
     Where-Object { $_.Name -match $KurucuDeseni } | Sort-Object Name -Descending | Select-Object -First 1
-$Uygulama = if ($MustDeskKurucu -or (Test-Path (Join-Path $env:ProgramFiles 'MustDesk\rustdesk.exe'))) { 'MustDesk' } else { 'RustDesk' }
-# Klasör ve servis uygulama adını alır, exe'nin adı ise her iki programda da rustdesk.exe kalır.
-$KuruluExe = Join-Path $env:ProgramFiles "$Uygulama\rustdesk.exe"
+$Uygulama = if ($MustDeskKurucu -or (Test-Path (Join-Path $env:ProgramFiles 'MustDesk\MustDesk.exe'))) { 'MustDesk' } else { 'RustDesk' }
+$KuruluExe = Join-Path $env:ProgramFiles "$Uygulama\$Uygulama.exe"
 
 function Write-Adim($m) { Write-Host "`n==> $m" -ForegroundColor Cyan }
 function Write-Tamam($m) { Write-Host "    [OK] $m" -ForegroundColor Green }
