@@ -46,6 +46,16 @@ fn apply_role(role: &str) {
         .write()
         .unwrap()
         .insert("conn-type".to_owned(), conn_type.to_owned());
+    if role == "teknik" {
+        // Support sessions use text chat only, and are not recorded.
+        config::BUILTIN_SETTINGS
+            .write()
+            .unwrap()
+            .insert(keys::OPTION_HIDE_TOOLBAR_VOICE_CALL.to_owned(), "Y".to_owned());
+        let mut local = config::OVERWRITE_LOCAL_SETTINGS.write().unwrap();
+        local.insert(keys::OPTION_HIDE_RECORDING_BUTTON.to_owned(), "Y".to_owned());
+        local.insert(keys::OPTION_ALLOW_AUTO_RECORD_OUTGOING.to_owned(), "N".to_owned());
+    }
     if role == "musteri" {
         let book = option_env!("MUSTDESK_AB")
             .filter(|v| !v.is_empty())
@@ -100,6 +110,12 @@ mod tests {
         super::apply_role("teknik");
         assert!(config::is_outgoing_only());
         assert!(!config::is_incoming_only());
+        assert_eq!(config::LocalConfig::get_option("hide-recording-button"), "Y");
+        config::OVERWRITE_LOCAL_SETTINGS.write().unwrap().clear();
+        config::BUILTIN_SETTINGS
+            .write()
+            .unwrap()
+            .remove("hide-toolbar-voice-call");
         super::apply_role("musteri");
         assert!(config::is_incoming_only());
         assert!(!config::is_outgoing_only());
