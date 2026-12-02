@@ -26,6 +26,10 @@ pub fn apply_branding() {
         .write()
         .unwrap()
         .insert(keys::OPTION_LANGUAGE.to_owned(), "tr".to_owned());
+    config::BUILTIN_SETTINGS
+        .write()
+        .unwrap()
+        .insert(keys::OPTION_HIDE_POWERED_BY_ME.to_owned(), "Y".to_owned());
     apply_role(option_env!("MUSTDESK_ROLE").unwrap_or_default());
 }
 
