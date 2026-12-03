@@ -194,6 +194,14 @@ if (Test-Path $KuruluExe) {
     Write-Tamam 'Kuruldu'
 }
 
+# Şirket politikası reg.exe'yi yasaklarsa kurulum sürüm kaydını yazamaz; program da kendini "alt sürüm" sanır.
+$surumKaydi = "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\$Uygulama"
+$derlemeTarihi = (Invoke-RustDesk @('--build-date')).Cikti
+if ($derlemeTarihi -and (Test-Path $surumKaydi) -and (Get-ItemProperty $surumKaydi).BuildDate -ne $derlemeTarihi) {
+    Set-ItemProperty -Path $surumKaydi -Name BuildDate -Value $derlemeTarihi
+    Write-Tamam 'Sürüm kaydı düzeltildi'
+}
+
 Write-Adim 'Sunucu ayarları yapılıyor'
 Write-Tamam "Uygulama: $Uygulama ($KuruluExe)"
 if ($Rol -eq 'Teknisyen' -and $Uygulama -eq 'MustDesk') {
