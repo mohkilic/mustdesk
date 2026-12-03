@@ -163,6 +163,13 @@ $apiOrtam = [ordered]@{
     RUSTDESK_API_RUSTDESK_KEY          = $Anahtar
     RUSTDESK_API_LANG                  = 'tr'
     RUSTDESK_API_ADMIN_TITLE           = 'MustDesk'
+    # Güvenlik: tekrarlanan hatalı girişte IP 30 dk engellenir; bu sayım yalnızca
+    # Caddy'nin (aynı makine) bildirdiği gerçek IP'ye göre yapılır.
+    RUSTDESK_API_APP_BAN_THRESHOLD     = '10'
+    RUSTDESK_API_GIN_TRUST_PROXY       = '127.0.0.1'
+    # Herkese açık tarayıcı istemcisi ve kullanılmayan Webauth girişi kapalı.
+    RUSTDESK_API_APP_WEB_CLIENT        = '0'
+    RUSTDESK_API_APP_WEB_SSO           = 'false'
 }
 $cmdSatirlari = @('@echo off', "cd /d `"$ApiDir`"")
 foreach ($k in $apiOrtam.Keys) { $cmdSatirlari += "set `"$k=$($apiOrtam[$k])`"" }

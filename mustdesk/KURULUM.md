@@ -42,6 +42,8 @@ Sunucu makinesinin IP'si değişmemeli. Modemde bu makineye DHCP rezervasyonu ya
 
 Müşteri programı şifresini teknisyen listesine yalnızca HTTPS ile gönderir. HTTPS yoksa müşteri listeye yine düşer, ama bağlanırken şifre sorulur.
 
+4. HTTPS çalışınca modemdeki **TCP 21114** yönlendirmesini kaldırın. Bu port şifresiz HTTP'dir; dışarı açık kalırsa panel şifreleri ağda açık metin gidebilir.
+
 ### Güncelleme
 `Sunucu-Kur.bat` dosyasını tekrar çalıştırmak paneli son sürüme günceller. Sunucu anahtarı, müşteri listesi ve yönetici şifresi korunur.
 
