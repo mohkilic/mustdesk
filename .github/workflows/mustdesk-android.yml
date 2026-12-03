@@ -143,8 +143,10 @@ jobs:
           sed -i 's/applicationId "com.carriez.flutter_hbb"/applicationId "com.mustdesk.${{ matrix.role }}"/' flutter/android/app/build.gradle
           sed -i '0,/android:label="MustDesk"/s//android:label="${{ matrix.label }}"/' flutter/android/app/src/main/AndroidManifest.xml
           grep -q 'applicationId "com.mustdesk.${{ matrix.role }}"' flutter/android/app/build.gradle
-          echo "$KEYSTORE_B64" | base64 -d > flutter/android/app/mustdesk.jks
-          printf 'storeFile=mustdesk.jks\nstorePassword=%s\nkeyAlias=mustdesk\nkeyPassword=%s\n' "$KEYSTORE_PASSWORD" "$KEYSTORE_PASSWORD" > flutter/android/key.properties
+          # Secrets set from a Windows shell may end in CR/LF.
+          printf '%s' "$KEYSTORE_B64" | tr -d '\r\n ' | base64 -d > flutter/android/app/mustdesk.jks
+          pw=$(printf '%s' "$KEYSTORE_PASSWORD" | tr -d '\r\n')
+          printf 'storeFile=mustdesk.jks\nstorePassword=%s\nkeyAlias=mustdesk\nkeyPassword=%s\n' "$pw" "$pw" > flutter/android/key.properties
 
       - name: Build MustDesk apk
         shell: bash
