@@ -16,6 +16,7 @@ import 'package:window_manager/window_manager.dart';
 import '../../common.dart';
 import '../../models/peer_model.dart';
 import '../../models/platform_model.dart';
+import 'company_groups_view.dart';
 import 'peer_card.dart';
 
 typedef PeerFilter = bool Function(Peer peer);
@@ -258,6 +259,24 @@ class _PeersViewState extends State<_PeersView>
                           : SizedBox(
                               width: 220, height: 42, child: visibilityChild))
                   : Container(child: visibilityChild);
+            }
+
+            if (widget.peerTabIndex == PeerTabIndex.ab) {
+              if (updateEvent == UpdateEvent.load) {
+                _curPeers.clear();
+                _curPeers.addAll(peers.map((e) => e.id));
+                _queryOnlines(true);
+              }
+              return Obx(() => CompanyGroupsView(
+                    peers: peers,
+                    buildPeer: (p) =>
+                        buildOnePeer(p, stateGlobal.isPortrait.isTrue),
+                    showAll: peerSearchText.value.trim().isNotEmpty ||
+                        gFFI.abModel.selectedTags.isNotEmpty,
+                    isList: stateGlobal.isPortrait.isTrue ||
+                        peerCardUiType.value == PeerUiType.list,
+                    space: space,
+                  ));
             }
 
             // We should avoid too many rebuilds. Win10(Some machines) on Flutter 3.19.6.

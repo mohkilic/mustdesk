@@ -235,7 +235,8 @@ if ($Rol -eq 'Musteri') {
 
     Write-Adim 'Teknisyen listesine ekleniyor'
     Set-RustDeskAyar 'preset-address-book-alias' "$Firma - $Bilgisayar"
-    Set-RustDeskAyar 'preset-address-book-tag' $Firma
+    # Teknisyen listesi firmaya göre gruplanır; aynı firma farklı yazılsa da tek etiket olsun.
+    Set-RustDeskAyar 'preset-address-book-tag' (($Firma.Trim() -replace '\s+', ' ').ToUpperInvariant() -creplace '[İı]', 'I')
     # Teknisyen listeden şifresiz bağlansın diye; program bunu yalnızca HTTPS sunucuya gönderir.
     Set-RustDeskAyar 'preset-address-book-password' $Sifre
     # Cihaz bilgisi servis her başladığında bir kez gönderilir; yeni ad ve etiketle gitsin diye yeniden başlatılır.

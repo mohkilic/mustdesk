@@ -129,6 +129,11 @@ jobs:
           FEATURES=$(python3 ./build.py --portable --flutter --skip-portable-pack --hwcodec --vram --print-features)
           cargo test --locked --release --lib --features "$FEATURES" mustdesk
 
+      - name: Run MustDesk Flutter tests
+        if: ${{ matrix.role == 'teknik' }}
+        working-directory: flutter
+        run: flutter test test/company_groups_test.dart
+
       - name: Build MustDesk
         run: |
           python3 .\build.py --portable --flutter --skip-portable-pack --hwcodec --vram
