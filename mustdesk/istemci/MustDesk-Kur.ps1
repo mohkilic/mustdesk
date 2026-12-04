@@ -224,7 +224,15 @@ if ($Rol -eq 'Musteri') {
     Start-Sleep -Seconds 3
     $r = Invoke-RustDesk @('--set-id', $ozelId)
     if ($r.Cikti -match 'Done') {
-        Write-Tamam "ID: $ozelId"
+        # Sunucu ID'yi servis kaydolurken onaylar; başka bilgisayarın ID'siyse servis yeni bir ID'ye döner.
+        Start-Sleep -Seconds 20
+        $mevcut = (Invoke-RustDesk @('--get-id')).Cikti
+        if ($mevcut -eq $ozelId) { Write-Tamam "ID: $ozelId" }
+        else {
+            Write-Uyari "ID '$ozelId' başka bir bilgisayarda kullanılıyor."
+            Write-Uyari "Mevcut ID: $mevcut  - betiği farklı bir ID ile tekrar çalıştırın."
+            $ozelId = $mevcut
+        }
     } else {
         $mevcut = (Invoke-RustDesk @('--get-id')).Cikti
         if ($mevcut -eq $ozelId) { Write-Tamam "ID: $ozelId" }

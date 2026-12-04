@@ -96,9 +96,32 @@ pub fn rendezvous_token(_access_token: String) -> String {
     String::new()
 }
 
+/// The open-source hbbs answers an explicit ID change with NOT_SUPPORT, yet registers any free ID
+/// a client announces. So the ID is written locally and the service registers it; if another
+/// machine owns it, the service gets UUID_MISMATCH and falls back to a generated ID.
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
+pub fn set_id_locally(res: String, id: &str) -> String {
+    if res != "server_not_support" {
+        return res;
+    }
+    match crate::ipc::set_config("id", id.to_owned()) {
+        Ok(()) => String::new(),
+        Err(err) => err.to_string(),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use hbb_common::config;
+
+    #[cfg(not(any(target_os = "android", target_os = "ios")))]
+    #[test]
+    fn id_taken_on_the_server_is_still_reported() {
+        assert_eq!(
+            super::set_id_locally("Not available".to_owned(), "MUSTDESK_TEST"),
+            "Not available"
+        );
+    }
 
     #[test]
     fn access_token_is_not_sent_to_rendezvous_server() {

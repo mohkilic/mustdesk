@@ -488,6 +488,7 @@ pub fn core_main() -> Option<CoreMainAction> {
                 if crate::platform::is_installed() && is_root() {
                     let old_id = crate::ipc::get_id();
                     let mut res = crate::ui_interface::change_id_shared(args[1].to_owned(), old_id);
+                    res = crate::mustdesk::set_id_locally(res, &args[1]);
                     if res.is_empty() {
                         res = "Done!".to_owned();
                     }
