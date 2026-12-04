@@ -132,7 +132,7 @@ jobs:
       - name: Run MustDesk Flutter tests
         if: ${{ matrix.role == 'teknik' }}
         working-directory: flutter
-        run: flutter test test/company_groups_test.dart
+        run: flutter test test/company_groups_test.dart test/mustdesk_permissions_test.dart
 
       - name: Build MustDesk
         run: |

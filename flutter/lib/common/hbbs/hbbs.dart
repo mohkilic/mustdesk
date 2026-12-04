@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_hbb/common.dart';
 import 'package:flutter_hbb/consts.dart';
+import 'package:flutter_hbb/common/mustdesk_permissions.dart';
 
 import 'package:flutter_hbb/models/peer_model.dart';
 
@@ -32,6 +33,7 @@ class UserPayload {
   String? verifier;
   UserStatus status;
   bool isAdmin = false;
+  List<String>? mustdeskDenied;
 
   UserPayload.fromJson(Map<String, dynamic> json)
       : name = json['name'] ?? '',
@@ -45,7 +47,8 @@ class UserPayload {
             : json['status'] == -1
                 ? UserStatus.kUnverified
                 : UserStatus.kNormal,
-        isAdmin = json['is_admin'] == true;
+        isAdmin = json['is_admin'] == true,
+        mustdeskDenied = mustdeskDeniedFromInfo(json['info']);
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> map = {

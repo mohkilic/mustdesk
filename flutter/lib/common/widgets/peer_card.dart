@@ -11,6 +11,7 @@ import 'package:provider/provider.dart';
 
 import '../../common.dart';
 import '../../common/formatter/id_formatter.dart';
+import '../../common/mustdesk_permission_gate.dart';
 import '../../models/peer_model.dart';
 import '../../models/platform_model.dart';
 import '../../desktop/widgets/material_mod_popup_menu.dart' as mod_menu;
@@ -632,6 +633,13 @@ abstract class BasePeerCard extends StatelessWidget {
       },
       padding: menuPadding,
       dismissOnClicked: true,
+      enabled: mustdeskConnectAllowed(
+              isFileTransfer: isFileTransfer,
+              isViewCamera: isViewCamera,
+              isTerminal: isTerminal || isTerminalRunAsAdmin,
+              isTcpTunneling: isTcpTunneling,
+              isRDP: isRDP)
+          .obs,
     );
   }
 
@@ -771,6 +779,7 @@ abstract class BasePeerCard extends StatelessWidget {
       },
       padding: menuPadding,
       dismissOnClicked: true,
+      enabled: mustdeskConnectAllowed(isRDP: true).obs,
     );
   }
 

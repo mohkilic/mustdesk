@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hbb/common.dart';
+import 'package:flutter_hbb/common/mustdesk_permission_gate.dart';
 import 'package:flutter_hbb/common/shared_state.dart';
 import 'package:flutter_hbb/common/widgets/dialog.dart';
 import 'package:flutter_hbb/common/widgets/login.dart';
@@ -597,27 +598,35 @@ List<TTextMenu> toolbarControls(BuildContext context, String id, FFI ffi) {
     v.add(
       TTextMenu(
           child: Text(translate('Transfer file')),
-          onPressed: () => connectWithToken(isFileTransfer: true)),
+          onPressed: mustdeskAllowed(kMustDeskFile)
+              ? () => connectWithToken(isFileTransfer: true)
+              : null),
     );
     if (bind.mainGetBuildinOption(key: kOptionHideToolbarViewCamera) != 'Y') {
       v.add(
         TTextMenu(
             child: Text(translate('View camera')),
-            onPressed: () => connectWithToken(isViewCamera: true)),
+            onPressed: mustdeskAllowed(kMustDeskCamera)
+                ? () => connectWithToken(isViewCamera: true)
+                : null),
       );
     }
     if (bind.mainGetBuildinOption(key: kOptionHideToolbarTerminal) != 'Y') {
       v.add(
         TTextMenu(
             child: Text('${translate('Terminal')} (beta)'),
-            onPressed: () => connectWithToken(isTerminal: true)),
+            onPressed: mustdeskAllowed(kMustDeskTerminal)
+                ? () => connectWithToken(isTerminal: true)
+                : null),
       );
     }
     if (bind.mainGetBuildinOption(key: kOptionHideToolbarTcpTunneling) != 'Y') {
       v.add(
         TTextMenu(
             child: Text(translate('TCP tunneling')),
-            onPressed: () => connectWithToken(isTcpTunneling: true)),
+            onPressed: mustdeskAllowed(kMustDeskTunnel)
+                ? () => connectWithToken(isTcpTunneling: true)
+                : null),
       );
     }
   }
@@ -669,8 +678,10 @@ List<TTextMenu> toolbarControls(BuildContext context, String id, FFI ffi) {
     v.add(
       TTextMenu(
           child: Text(translate('Restart remote device')),
-          onPressed: () =>
-              showRestartRemoteDevice(pi, id, sessionId, ffi.dialogManager),
+          onPressed: mustdeskAllowed(kMustDeskRestart)
+              ? () =>
+                  showRestartRemoteDevice(pi, id, sessionId, ffi.dialogManager)
+              : null,
           actionId: kShortcutActionRestartRemote),
     );
   }
@@ -692,13 +703,15 @@ List<TTextMenu> toolbarControls(BuildContext context, String id, FFI ffi) {
     v.add(TTextMenu(
         child: Obx(() => Text(translate(
             '${BlockInputState.find(id).value ? 'Unb' : 'B'}lock user input'))),
-        onPressed: () {
-          RxBool blockInput = BlockInputState.find(id);
-          bind.sessionToggleOption(
-              sessionId: sessionId,
-              value: '${blockInput.value ? 'un' : ''}block-input');
-          blockInput.value = !blockInput.value;
-        },
+        onPressed: mustdeskAllowed(kMustDeskBlockInput)
+            ? () {
+                RxBool blockInput = BlockInputState.find(id);
+                bind.sessionToggleOption(
+                    sessionId: sessionId,
+                    value: '${blockInput.value ? 'un' : ''}block-input');
+                blockInput.value = !blockInput.value;
+              }
+            : null,
         actionId: kShortcutActionToggleBlockInput));
   }
   // switchSides
