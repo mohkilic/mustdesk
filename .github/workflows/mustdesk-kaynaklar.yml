@@ -1,0 +1,36 @@
+name: MustDesk kaynaklar
+
+# Copies everything the MustDesk builds fetch from other accounts into a release of this
+# repository. Run it with a new tag after Cargo.lock, pubspec.lock or a submodule changes, then
+# update .github/mustdesk/SHA256SUMS and the tag in .github/actions/mustdesk-kaynak/action.yml.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag"
+        required: true
+        default: "kaynaklar-1"
+
+permissions:
+  contents: write
+
+jobs:
+  topla:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+
+      - name: Collect
+        run: python3 .github/mustdesk/kaynak_topla.py "$RUNNER_TEMP/cikti"
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd "$RUNNER_TEMP/cikti"
+          ls -la
+          gh release create "${{ inputs.tag }}" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "MustDesk kaynaklar" --latest=false \
+            --notes "Derlemede kullanılan üçüncü taraf açık kaynak depoları ve dosyaları. Her birinin lisansı kendi içindedir." \
+            depolar.tar SHA256SUMS ./*.zip

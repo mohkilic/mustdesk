@@ -1,0 +1,33 @@
+name: MustDesk kaynaklar
+description: Makes git, cargo and flutter read third-party repositories from this repository's release.
+
+inputs:
+  tag:
+    default: "kaynaklar-1"
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        TAG: ${{ inputs.tag }}
+      run: |
+        set -euo pipefail
+        sums="$(pwd)/.github/mustdesk/SHA256SUMS"
+        temp="${RUNNER_TEMP//\\//}"
+        cd "$temp"
+        curl -fsSL --retry 5 -o depolar.tar "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/depolar.tar"
+        grep ' depolar.tar$' "$sums" | sha256sum -c -
+        tar -xf depolar.tar
+        rm depolar.tar
+
+        case "$temp" in /*) root="file://$temp/depolar" ;; *) root="file:///$temp/depolar" ;; esac
+        while read -r url; do
+          git config --global "url.$root/${url#https://}.insteadOf" "$url"
+        done < depolar/liste.txt
+        # A repository missing from the archive must fail here instead of being fetched upstream.
+        git config --global "url.file:///arsivde-yok/.insteadOf" "https://github.com/rustdesk"
+        git config --global protocol.file.allow always
+        git config --global --add safe.directory '*'
+        echo "CARGO_NET_GIT_FETCH_WITH_CLI=true" >> "$GITHUB_ENV"
+        echo "MUSTDESK_KAYNAK=https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG" >> "$GITHUB_ENV"
