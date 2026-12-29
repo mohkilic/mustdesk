@@ -10,12 +10,10 @@
     - Müşteri şifreleri yalnızca bu şifreli bağlantıyla listeye gönderilir.
 
 .EXAMPLE
-    .\HTTPS-Kur.ps1 -Alan destek.mustdesk.com.tr -EskiAlan mustdesk.duckdns.org
+    .\HTTPS-Kur.ps1 -Alan destek.mustdesk.com.tr
 #>
 param(
     [Parameter(Mandatory)][string]$Alan,
-    # Eski programlar bu adresi kullanır; hepsi yenilenene kadar iki adres birlikte çalışır.
-    [string]$EskiAlan = '',
     [string]$KurulumDizini = 'C:\MustDesk-Sunucu'
 )
 
@@ -54,9 +52,8 @@ if (Test-Path $yerel) {
 
 Write-Adim 'HTTPS ayarları yazılıyor'
 $caddyfile = Join-Path $CaddyDir 'Caddyfile'
-$adresler = (@($Alan, $EskiAlan) | Where-Object { $_ } | Select-Object -Unique) -join ', '
 @"
-$adresler {
+$Alan {
 	reverse_proxy 127.0.0.1:21114
 }
 "@ | Set-Content -Path $caddyfile -Encoding ASCII

@@ -35,9 +35,12 @@ Modem veya router'da şu portları **192.168.10.216** adresine yönlendirin:
 
 Sunucu makinesinin IP'si değişmemeli. Modemde bu makineye DHCP rezervasyonu yapın. Makine uyku moduna geçmemeli.
 
+### Alan adı (sabit IP yoksa)
+İnternetin IP'si değişiyorsa `sunucu\AlanAdi-Kur.bat` dosyasını çalıştırın. Cloudflare API anahtarını sorar ve alan adını 5 dakikada bir güncel IP'ye bağlar. Sabit IP'li sunucuda gerekmez.
+
 ### HTTPS (parolasız bağlantı için şart)
 1. Modemde **TCP 443** portunu da sunucu makinesine yönlendirin.
-2. `sunucu\HTTPS-Kur.bat` dosyasını çalıştırın ve alan adını onaylayın (ör. `destek.mustdesk.com.tr`). Eski `mustdesk.duckdns.org` adresi de çalışmaya devam eder.
+2. `sunucu\HTTPS-Kur.bat` dosyasını çalıştırın ve alan adını onaylayın (ör. `destek.mustdesk.com.tr`).
 3. Panel artık `https://<alan adı>/_admin/` adresinden açılır. Sertifika ücretsizdir ve kendiliğinden yenilenir.
 
 Müşteri programı şifresini teknisyen listesine yalnızca HTTPS ile gönderir. HTTPS yoksa müşteri listeye yine düşer, ama bağlanırken şifre sorulur.

@@ -7,5 +7,5 @@ if errorlevel 1 (
 )
 set ALAN=destek.mustdesk.com.tr
 set /p ALAN=Alan adi [Enter = %ALAN%]:
-powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0HTTPS-Kur.ps1" -Alan "%ALAN%" -EskiAlan mustdesk.duckdns.org
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0HTTPS-Kur.ps1" -Alan "%ALAN%"
 pause
