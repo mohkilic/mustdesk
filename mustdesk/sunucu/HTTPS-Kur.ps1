@@ -10,10 +10,12 @@
     - Müşteri şifreleri yalnızca bu şifreli bağlantıyla listeye gönderilir.
 
 .EXAMPLE
-    .\HTTPS-Kur.ps1 -Alan mustdesk.duckdns.org
+    .\HTTPS-Kur.ps1 -Alan destek.mustdesk.com.tr -EskiAlan mustdesk.duckdns.org
 #>
 param(
     [Parameter(Mandatory)][string]$Alan,
+    # Eski programlar bu adresi kullanır; hepsi yenilenene kadar iki adres birlikte çalışır.
+    [string]$EskiAlan = '',
     [string]$KurulumDizini = 'C:\MustDesk-Sunucu'
 )
 
@@ -52,8 +54,9 @@ if (Test-Path $yerel) {
 
 Write-Adim 'HTTPS ayarları yazılıyor'
 $caddyfile = Join-Path $CaddyDir 'Caddyfile'
+$adresler = (@($Alan, $EskiAlan) | Where-Object { $_ } | Select-Object -Unique) -join ', '
 @"
-$Alan {
+$adresler {
 	reverse_proxy 127.0.0.1:21114
 }
 "@ | Set-Content -Path $caddyfile -Encoding ASCII
@@ -101,18 +104,18 @@ if (Test-Path $ini) {
 }
 
 Write-Adim 'Sertifika bekleniyor (en fazla 2 dakika)'
+# Günlükte eski adresin kayıtları da durur; bu yüzden yeni adresin sertifika dosyasına bakılır.
+$sertifika = Join-Path $CaddyDir "data\caddy\certificates\*\$Alan\$Alan.crt"
 $tamam = $false
 for ($i = 0; $i -lt 60 -and -not $tamam; $i++) {
     Start-Sleep -Seconds 2
-    $icerik = Get-Content $log -Raw -ErrorAction SilentlyContinue
-    $tamam = $icerik -match 'certificate obtained successfully|certificate is valid|skipping automatic certificate management'
-    if ($icerik -match 'could not get certificate|obtaining certificate.*error') { break }
+    $tamam = [bool](Get-Item $sertifika -ErrorAction SilentlyContinue | Where-Object { $_.FullName -notmatch 'staging' })
 }
 if ($tamam) {
     Write-Tamam 'Sertifika alındı'
     Write-Host "`n  Panel adresi: https://$Alan/_admin/" -ForegroundColor Green
 } else {
-    Write-Uyari 'Sertifika alınamadı. Modemde TCP 443 bu makineye yönlendirildi mi?'
+    Write-Uyari "Sertifika alınamadı. $Alan bu sunucuyu gösteriyor mu, modemde TCP 443 bu makineye yönlendirildi mi?"
     Write-Uyari "Ayrıntı: $log"
     Get-Content $log -Tail 15 -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "    $_" }
 }

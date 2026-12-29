@@ -37,7 +37,7 @@ Sunucu makinesinin IP'si değişmemeli. Modemde bu makineye DHCP rezervasyonu ya
 
 ### HTTPS (parolasız bağlantı için şart)
 1. Modemde **TCP 443** portunu da sunucu makinesine yönlendirin.
-2. `sunucu\HTTPS-Kur.bat` dosyasını çalıştırın ve alan adını onaylayın (ör. `mustdesk.duckdns.org`).
+2. `sunucu\HTTPS-Kur.bat` dosyasını çalıştırın ve alan adını onaylayın (ör. `destek.mustdesk.com.tr`). Eski `mustdesk.duckdns.org` adresi de çalışmaya devam eder.
 3. Panel artık `https://<alan adı>/_admin/` adresinden açılır. Sertifika ücretsizdir ve kendiliğinden yenilenir.
 
 Müşteri programı şifresini teknisyen listesine yalnızca HTTPS ile gönderir. HTTPS yoksa müşteri listeye yine düşer, ama bağlanırken şifre sorulur.
