@@ -52,7 +52,7 @@ function Install-Zip([string]$Repo, [string]$DosyaAdi, [string]$HedefExe, [strin
             Write-Host "    Yerel dosya kullanılıyor: $yerel"
             $zip = $yerel
         } else {
-            $url = "https://github.com/$Repo/releases/latest/download/$DosyaAdi"
+            $url = "https://github.com/$Repo/$DosyaAdi"
             Write-Host "    İndiriliyor: $url"
             $zip = Join-Path $tmp $DosyaAdi
             try { Invoke-WebRequest -Uri $url -OutFile $zip -UseBasicParsing }
@@ -126,12 +126,12 @@ Start-Sleep -Seconds 2
 Write-Tamam 'Hazır'
 
 Write-Adim 'RustDesk Server (hbbs/hbbr) indiriliyor'
-Install-Zip 'rustdesk/rustdesk-server' 'rustdesk-server-windows-x86_64-unsigned.zip' 'hbbs.exe' $RsDir
+Install-Zip 'mohkilic/mustdesk/releases/download/kaynaklar-1' 'rustdesk-server-windows-x86_64-unsigned.zip' 'hbbs.exe' $RsDir
 Write-Tamam "Kuruldu: $RsDir"
 
 Write-Adim 'API sunucusu (ortak adres defteri + web panel) indiriliyor'
 $apiYeni = -not (Test-Path (Join-Path $ApiDir 'conf'))
-Install-Zip 'mohkilic/mustdesk-panel-api' 'windows-amd64.zip' '*.exe' $ApiDir
+Install-Zip 'mohkilic/mustdesk-panel-api/releases/latest/download' 'windows-amd64.zip' '*.exe' $ApiDir
 $apiExe = Get-ChildItem -Path $ApiDir -Filter '*.exe' | Sort-Object { $_.Name -notmatch 'api' } | Select-Object -First 1
 if (-not $apiExe) { throw "API sunucusu exe dosyası bulunamadı: $ApiDir" }
 Write-Tamam "Kuruldu: $($apiExe.FullName)"

@@ -17,7 +17,7 @@ runs:
         temp="${RUNNER_TEMP//\\//}"
         cd "$temp"
         curl -fsSL --retry 5 -o depolar.tar "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/depolar.tar"
-        grep ' depolar.tar$' "$sums" | sha256sum -c -
+        tr -d '\r' < "$sums" | grep ' depolar.tar$' | sha256sum -c -
         tar -xf depolar.tar
         rm depolar.tar
 

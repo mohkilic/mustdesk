@@ -93,7 +93,7 @@ BEGIN
             VALUE "FileDescription", "MustDesk Uzak Destek" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "MustDesk" "\0"
-            VALUE "LegalCopyright", "Copyright © 2026 Mustafa Kilic" "\0"
+            VALUE "LegalCopyright", "Copyright © 2026 Purslane Tech Pte. Ltd., Mustafa Kilic" "\0"
             VALUE "OriginalFilename", "MustDesk.exe" "\0"
             VALUE "ProductName", "MustDesk" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"

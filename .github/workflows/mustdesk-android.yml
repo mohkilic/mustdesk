@@ -72,8 +72,12 @@ jobs:
 
       - name: Checkout source code
         uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
-        with:
-          submodules: recursive
+
+      - name: Use the archived third-party sources
+        uses: ./.github/actions/mustdesk-kaynak
+
+      - name: Checkout submodules
+        run: git submodule update --init --recursive
 
       - name: Install flutter
         uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
