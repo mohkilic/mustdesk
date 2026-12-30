@@ -175,21 +175,23 @@ if ($Rol -eq 'Musteri') {
 }
 
 Write-Adim 'Program kuruluyor'
-if (Test-Path $KuruluExe) {
+if ((Test-Path $KuruluExe) -and -not $MustDeskKurucu) {
     Write-Tamam 'Zaten kurulu, ayarlar güncellenecek'
 } else {
     $bosMb = [math]::Floor((Get-PSDrive ($env:SystemDrive.TrimEnd(':'))).Free / 1MB)
     if ($bosMb -lt 500) { throw "$env:SystemDrive diskinde yeterli boş alan yok ($bosMb MB). En az 500 MB boşaltıp tekrar deneyin." }
     $kurucu = Get-Kurucu
+    # Eski sürüm varsa kurucu onu silip klasörü yeniden oluşturur; bittiği dosyanın oluşma zamanından anlaşılır.
+    $baslangic = Get-Date
     # -Wait kullanılmaz: kurulumdan sonra açık kalan RustDesk alt işlemlerini de bekler.
     $p = Start-Process -FilePath $kurucu -ArgumentList '--silent-install' -PassThru
     [void]$p.WaitForExit(180000)
     # Teknik program yalnızca bağlantı başlatır, servis kurmaz.
     $servisGerekli = $Rol -eq 'Musteri' -or $Uygulama -eq 'RustDesk'
-    for ($i = 0; $i -lt 90 -and -not ((Test-Path $KuruluExe) -and (-not $servisGerekli -or (Get-Service $Uygulama -ErrorAction SilentlyContinue))); $i++) {
+    for ($i = 0; $i -lt 90 -and -not (((Get-Item $KuruluExe -ErrorAction SilentlyContinue).CreationTime -gt $baslangic) -and (-not $servisGerekli -or (Get-Service $Uygulama -ErrorAction SilentlyContinue))); $i++) {
         Start-Sleep -Seconds 1
     }
-    if (-not (Test-Path $KuruluExe)) { throw 'Kurulum tamamlanamadı.' }
+    if (-not ((Get-Item $KuruluExe -ErrorAction SilentlyContinue).CreationTime -gt $baslangic)) { throw 'Kurulum tamamlanamadı.' }
     Start-Sleep -Seconds 5
     Write-Tamam 'Kuruldu'
 }
