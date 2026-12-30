@@ -53,10 +53,10 @@ Müşteri programı şifresini teknisyen listesine yalnızca HTTPS ile gönderir
 ## 2. Teknisyen hesapları
 
 1. Tarayıcıda `http://<sunucu>:21114/_admin/` adresini açın ve `admin` kullanıcısıyla giriş yapın.
-2. Her teknisyen için ayrı bir kullanıcı oluşturun.
-3. Ortak müşteri listesi için bir adres defteri açın ve teknisyenlerle paylaşın. Gerekirse paylaşımlı grup oluşturun.
+2. **Teknisyen Hesapları** sayfasında her teknisyen için ayrı bir hesap açın.
+3. **Ana Sayfa** listeyi göremeyen teknisyenleri yazar. Yanındaki **Paylaş** düğmesine basıp müşteri listesini ekiple paylaşın.
 4. Her teknisyenin bilgisayarında `istemci\Teknisyen-Kurulum.bat` dosyasını çalıştırın. Klasörde `MustDesk-Teknik-x.y.z-x86_64.exe` bulunmalı. Bu program sadece bağlantı başlatır; teknisyenler birbirine bağlanamaz.
-5. Teknisyen programda kendi hesabıyla giriş yapar. Listeye kim ne eklerse diğerleri de güncel halini görür.
+5. Teknisyen programda kendi hesabıyla giriş yapar. Program **Müşteriler** sekmesiyle açılır. Listeye kim ne eklerse diğerleri de güncel halini görür.
 
 ## 3. Müşteri kurulumu
 
@@ -64,11 +64,11 @@ Müşteri programı şifresini teknisyen listesine yalnızca HTTPS ile gönderir
    - Klasörde müşteri programı `MustDesk-x.y.z-x86_64.exe` bulunmalı. Bu program sadece bağlantı kabul eder.
 2. `Musteri-Kurulum.bat` dosyasına çift tıklayın.
 3. Program firma adını ve bilgisayar adını sorar, sonra ID önerir. Örnek: `ABC_Muhasebe1`.
-4. Ekranda **ID** ve **şifre** görünür. Bilgisayar birkaç saniye içinde **"Musteriler"** adres defterine "Firma - Bilgisayar" adıyla ve firma etiketiyle kendiliğinden eklenir.
-   - Panelde "Musteriler" adında bir adres defteri olmalı ve teknisyenlerle paylaşılmalı.
+4. Ekranda **ID** ve **şifre** görünür. Bilgisayar birkaç saniye içinde **"Musteriler"** listesine "Firma - Bilgisayar" adıyla ve firma etiketiyle kendiliğinden eklenir.
+   - Bu liste yoksa kendiliğinden açılır. Adını değiştirmeyin. Teknisyenlerin görmesi için bir kez paylaşılması yeterlidir.
    - Müşteri programında ayarlar gizlidir; müşteri sadece ID'sini görür.
 
-Müşteri aradığında: Adres defterinde firmayı bulun ve çift tıklayın. Bağlantı şifre sorulmadan kurulur.
+Müşteri aradığında: **Müşteriler** sekmesinde firmayı bulun ve bilgisayara çift tıklayın. Bağlantı şifre sorulmadan kurulur.
 Dosya aktarımı için kişiye sağ tıklayıp **Dosya Aktarımı** seçeneğini kullanın.
 
 ### ID kuralları
@@ -77,7 +77,7 @@ Dosya aktarımı için kişiye sağ tıklayıp **Dosya Aktarımı** seçeneğini
 - Aynı ID iki bilgisayarda kullanılamaz. Bu durumda betik uyarır ve başka bir ID ister.
 
 ## Bilinen sınırlar
-- Sunucu adresini bilen biri, sahte bir cihazı "Musteriler" defterine ekletebilir. Listede tanımadığınız bir kayıt görürseniz panelden silin.
+- Sunucu adresini bilen biri, sahte bir cihazı "Musteriler" listesine ekletebilir. Listede tanımadığınız bir kayıt görürseniz panelden silin.
 
 ## Lisans
 MustDesk, AGPL-3.0 lisanslı açık kaynak RustDesk ve rustdesk-api üzerine kuruludur. Lisans gereği programın

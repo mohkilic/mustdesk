@@ -271,5 +271,5 @@ if ($Rol -eq 'Musteri') {
     Write-Host '   Teknisyen kurulumu tamamlandı' -ForegroundColor Green
     Write-Host '================================================' -ForegroundColor Green
     Write-Host '   Programı açın, sağ üstteki hesap simgesinden kendi kullanıcı adınızla giriş yapın.'
-    Write-Host '   Ortak müşteri listesi "Adres Defteri" sekmesinde görünecek.'
+    Write-Host '   Ortak müşteri listesi "Müşteriler" sekmesinde görünecek.'
 }
