@@ -39,6 +39,13 @@ New-Item -ItemType Directory -Force -Path $CaddyDir | Out-Null
 Write-Adim 'Caddy (HTTPS sunucusu) indiriliyor'
 $yerel = Join-Path $PSScriptRoot 'caddy.exe'
 if (Test-Path $yerel) {
+    # Çalışan caddy.exe kilitlidir; üzerine yazmadan önce kapanması beklenir.
+    Stop-ScheduledTask -TaskPath '\MustDesk\' -TaskName 'caddy' -ErrorAction SilentlyContinue
+    $calisan = Get-Process caddy -ErrorAction SilentlyContinue
+    if ($calisan) {
+        $calisan | Stop-Process -Force
+        $calisan | Wait-Process -Timeout 15
+    }
     Copy-Item $yerel $caddy -Force
     Write-Tamam "Yerel dosya kullanıldı: $yerel"
 } elseif (-not (Test-Path $caddy)) {
