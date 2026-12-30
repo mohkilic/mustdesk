@@ -833,5 +833,8 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("Keyboard mode", "Mod tastatură"),
         ("Enable Unicode input", "Activează introducerea Unicode"),
         ("unicode-input-tip", "Capturează textul Unicode trimis de instrumente precum KeePassXC Auto-Type. Necesită sursa de intrare 1."),
+        ("Customers", ""),
+        ("Sign in to see your customers", ""),
+        ("technician_desk_tip", ""),
     ].iter().cloned().collect();
 }

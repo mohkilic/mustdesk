@@ -170,8 +170,16 @@ class _PeerTabPageState extends State<PeerTabPage>
                         decoration: (hover.value
                             ? (selected ? decoBorder : deco)
                             : (selected ? decoBorder : null)),
-                        child: Icon(model.tabIcon(t), color: color)
-                            .paddingSymmetric(horizontal: 4),
+                        child: Row(
+                          children: [
+                            Icon(model.tabIcon(t), color: color),
+                            if (bind.isOutgoingOnly() &&
+                                (selected || stateGlobal.isPortrait.isFalse))
+                              Text(model.tabTooltip(t),
+                                      style: TextStyle(color: color))
+                                  .paddingOnly(left: 6),
+                          ],
+                        ).paddingSymmetric(horizontal: 4),
                       ).paddingSymmetric(horizontal: 4),
                       onTap: isOptionFixed(kOptionPeerTabIndex)
                           ? null

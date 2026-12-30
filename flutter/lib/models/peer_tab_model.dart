@@ -125,6 +125,9 @@ class PeerTabModel with ChangeNotifier {
   }
 
   String tabTooltip(int index) {
+    if (index == PeerTabIndex.ab.index && bind.isOutgoingOnly()) {
+      return translate('Customers');
+    }
     if (index >= 0 && index < tabNames.length) {
       return translate(tabNames[index]);
     }

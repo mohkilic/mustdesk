@@ -833,5 +833,8 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("Keyboard mode", "Пернетақта режимі"),
         ("Enable Unicode input", "Unicode енгізуін қосу"),
         ("unicode-input-tip", "KeePassXC Auto-Type сияқты құралдар жіберген Unicode мәтінін қабылдау. Енгізу көзі 1 қажет."),
+        ("Customers", ""),
+        ("Sign in to see your customers", ""),
+        ("technician_desk_tip", ""),
     ].iter().cloned().collect();
 }

@@ -833,5 +833,8 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("Keyboard mode", "Klavye modu"),
         ("Enable Unicode input", "Unicode girişini etkinleştir"),
         ("unicode-input-tip", "KeePassXC Auto-Type gibi araçların gönderdiği Unicode metnini yakalar. Giriş kaynağı 1 gerektirir."),
+        ("Customers", "Müşteriler"),
+        ("Sign in to see your customers", "Müşterilerinizi görmek için giriş yapın"),
+        ("technician_desk_tip", "1. Yöneticinizin verdiği hesapla giriş yapın.\n\n2. Müşteriler sekmesinde bilgisayara çift tıklayıp bağlanın.\n\n3. Listede olmayan bir bilgisayar için ID yazıp Bağlan'a basın."),
     ].iter().cloned().collect();
 }

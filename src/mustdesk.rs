@@ -46,6 +46,9 @@ fn apply_role(role: &str) {
         .write()
         .unwrap()
         .insert("conn-type".to_owned(), conn_type.to_owned());
+    let book = option_env!("MUSTDESK_AB")
+        .filter(|v| !v.is_empty())
+        .unwrap_or("Musteriler");
     if role == "teknik" {
         // Support sessions use text chat only, and are not recorded.
         config::BUILTIN_SETTINGS
@@ -55,11 +58,20 @@ fn apply_role(role: &str) {
         let mut local = config::OVERWRITE_LOCAL_SETTINGS.write().unwrap();
         local.insert(keys::OPTION_HIDE_RECORDING_BUTTON.to_owned(), "Y".to_owned());
         local.insert(keys::OPTION_ALLOW_AUTO_RECORD_OUTGOING.to_owned(), "N".to_owned());
+        drop(local);
+        // Start on the shared customer list, before the recent and favourite tabs. The tabs for
+        // LAN discovery and accessible devices start hidden; a right-click on the row shows them.
+        let mut defaults = config::DEFAULT_LOCAL_SETTINGS.write().unwrap();
+        for (key, value) in [
+            (keys::OPTION_FLUTTER_PEER_TAB_INDEX, "3"),
+            (keys::OPTION_FLUTTER_PEER_TAB_ORDER, "[3,0,1,2,4]"),
+            (keys::OPTION_FLUTTER_PEER_TAB_VISIBLE, "[true,true,false,true,false]"),
+            (keys::OPTION_FLUTTER_CURRENT_AB_NAME, book),
+        ] {
+            defaults.insert(key.to_owned(), value.to_owned());
+        }
     }
     if role == "musteri" {
-        let book = option_env!("MUSTDESK_AB")
-            .filter(|v| !v.is_empty())
-            .unwrap_or("Musteriler");
         config::DEFAULT_SETTINGS.write().unwrap().insert(
             keys::OPTION_PRESET_ADDRESS_BOOK_NAME.to_owned(),
             book.to_owned(),
@@ -134,6 +146,14 @@ mod tests {
         assert!(config::is_outgoing_only());
         assert!(!config::is_incoming_only());
         assert_eq!(config::LocalConfig::get_option("hide-recording-button"), "Y");
+        assert_eq!(config::LocalConfig::get_flutter_option("peer-tab-index"), "3");
+        assert_eq!(
+            config::LocalConfig::get_flutter_option("current-ab-name"),
+            option_env!("MUSTDESK_AB")
+                .filter(|v| !v.is_empty())
+                .unwrap_or("Musteriler")
+        );
+        config::DEFAULT_LOCAL_SETTINGS.write().unwrap().clear();
         config::OVERWRITE_LOCAL_SETTINGS.write().unwrap().clear();
         config::BUILTIN_SETTINGS
             .write()
