@@ -7,7 +7,7 @@ param(
     [Parameter(Mandatory)][string]$Alan,
     [Parameter(Mandatory)][string]$TokenDosya,
     [string]$Api = 'https://api.cloudflare.com/client/v4',
-    [string]$IpAdresi = 'https://api.ipify.org'
+    [string]$IpAdresi = 'https://1.1.1.1/cdn-cgi/trace'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -16,7 +16,7 @@ $gunluk = Join-Path $PSScriptRoot 'alanadi.log'
 function Write-Gunluk($m) { Add-Content -Path $gunluk -Encoding UTF8 -Value ('{0:yyyy-MM-dd HH:mm} {1}' -f (Get-Date), $m) }
 
 try {
-    $ip = ([string](Invoke-RestMethod -Uri $IpAdresi -TimeoutSec 20)).Trim()
+    $ip = [regex]::Match([string](Invoke-RestMethod -Uri $IpAdresi -TimeoutSec 20), '(?m)^ip=(\S+)').Groups[1].Value
     if ($ip -notmatch '^\d{1,3}(\.\d{1,3}){3}$') { throw "Dış IP okunamadı: '$ip'" }
 
     $baslik = @{ Authorization = "Bearer $((Get-Content -Raw $TokenDosya).Trim())" }
